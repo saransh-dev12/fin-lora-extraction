@@ -1,0 +1,48 @@
+experiment: real_mps
+seed: 42
+
+model:
+  name: Qwen/Qwen2.5-0.5B-Instruct
+  max_length: 256
+  dtype: float32
+  device: mps
+
+data:
+  source: hf
+  hf_name: takala/financial_phrasebank
+  hf_config: sentences_allagree
+  trust_remote_code: true
+  val_frac: 0.15
+  test_frac: 0.15
+  processed_dir: artifacts/real_mps/processed
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+
+training:
+  epochs: 3
+  lr: 0.0002
+  batch_size: 4
+  grad_accum: 4
+  weight_decay: 0.01
+  warmup_ratio: 0.06
+  logging_steps: 10
+  max_grad_norm: 1.0
+
+prompt:
+  n_shots: 3
+
+inference:
+  batch_size: 8
+  # Hypothetical T4-class rental rate; change to your billed rate before quoting cost.
+  gpu_hourly_usd: 0.50
+
+tracking:
+  enabled: true
+  tracking_uri: sqlite:///mlflow.db
+  experiment_name: fin-lora-extraction
+
+output_dir: artifacts/real_mps

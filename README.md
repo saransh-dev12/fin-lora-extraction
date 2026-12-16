@@ -168,3 +168,6 @@ src/fin_lora/       config.py data.py metrics.py models.py train.py evaluate.py 
 tests/              pytest suite
 Makefile Dockerfile pyproject.toml requirements.txt .github/workflows/ci.yml
 ```
+
+## Design
+See [docs/DESIGN.md](docs/DESIGN.md) for the high-level design and [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) for the plan.
