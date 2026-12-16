@@ -8,7 +8,7 @@ REPORT_DIR ?= artifacts/smoke_cpu/reports
 .PHONY: setup test lint smoke run data train compare clean
 
 setup:
-	uv venv --python 3.11 $(VENV)
+	@test -x $(PY) || uv venv --python 3.11 $(VENV)
 	uv pip install --python $(PY) -r requirements.txt
 	uv pip install --python $(PY) --no-deps -e .
 	@echo "Setup complete. Activate with: source $(VENV)/bin/activate"
