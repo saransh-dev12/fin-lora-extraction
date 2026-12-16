@@ -2,17 +2,42 @@
 
 Only measured numbers are recorded here, each with the exact command, seed and environment.
 
-## Real GPU experiment: NOT RUN YET
+## Real experiment: Qwen2.5-0.5B-Instruct + LoRA on Financial PhraseBank (Apple M5, MPS)
+Hardware: Apple M5 laptop GPU (MPS), 16 GB unified memory, float32. Seed `42`. Dataset:
+`takala/financial_phrasebank` / `sentences_allagree` (1,581 train / 339 validation / 339 test).
 
-`configs/real_gpu.yaml` (Qwen/Qwen2.5-0.5B-Instruct on Financial PhraseBank, seed 42) has **not**
-been executed on a GPU. The build machine was an Apple M5 (arm64, no CUDA GPU). **No accuracy, F1,
-latency or cost numbers are claimed for the real run.** See the README for exact Colab/Kaggle
-commands; after running, paste the measured numbers from `artifacts/real_gpu/reports/comparison.md`
-and `report.json` here with the command, commit and hardware.
+Commands (artifacts are git-ignored; rerun to regenerate):
+```
+python -m fin_lora.train   --config configs/real_mps.yaml        # max_length 96, batch 2 x accum 8
+python -m fin_lora.compare --config configs/real_mps_eval.yaml \
+       --adapter artifacts/real_mps/adapter --out artifacts/real_mps/reports   # max_length 512
+```
+Training: 297 steps (3 epochs), 611 s, 8,798,208 trainable parameters (1.75%).
 
-A one-step reduced-shape sanity check (8 train / 4 validation / 3 test examples, `max_steps=1`,
-CPU) confirmed that the real config's model, tokenizer, LoRA target modules and train/compare paths
-load and run. Its metrics are meaningless and are deliberately not reported.
+### Test set (n = 339)
+| model | accuracy | macro-F1 | weighted-F1 | negative F1 | neutral F1 | positive F1 |
+|---|---|---|---|---|---|---|
+| prompting baseline (3-shot) | 0.375 | 0.391 | 0.253 | 0.619 | 0.083 | 0.472 |
+| LoRA fine-tuned | 0.979 | 0.975 | 0.979 | 0.978 | 0.988 | 0.959 |
+
+Majority-class reference accuracy (always "neutral"): 208/339 = 0.614. The 3-shot baseline is
+therefore *below* the trivial majority class; a 0.5B instruct model scored by label logits is a
+weak prompting baseline, and larger models or better prompts would narrow the gap. The comparison
+is "LoRA vs. this specific baseline", not LoRA vs. the best possible prompting.
+
+Latency (mean ms/sample, MPS, no warm-up, batch 8): baseline 238.5 (long few-shot prompts),
+LoRA 87.4 (short zero-shot prompts). Dollar-cost figures in the generated report use a
+hypothetical $0.50/h rate and are not claimed.
+
+Validation accuracy after training: 0.941 (macro-F1 0.918).
+
+### Correction recorded for transparency
+A first comparison run used `max_length: 96` for evaluation, which truncated the end of the 3-shot
+prompt (where the sentence to classify sits). The baseline then predicted "negative" for all 339
+sentences (accuracy 0.133). That report was invalid and is discarded. The scorer now raises an
+error if a prompt exceeds `max_length` (`tests/test_truncation_guard.py`), and the numbers above
+come from the rerun with `max_length: 512`. The LoRA numbers differ slightly between the two runs
+(0.971 vs 0.979 accuracy) because of batch padding numerics; the rerun's numbers are reported.
 
 ## Dataset split statistics (measured with the real config)
 

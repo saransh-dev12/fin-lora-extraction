@@ -159,6 +159,15 @@ def score_label_logits(
     with torch.no_grad():
         for start in range(0, len(prompts), batch_size):
             batch = prompts[start : start + batch_size]
+            # Right-truncation would silently cut the sentence being classified (it sits at
+            # the end of the prompt), so fail loudly instead of returning meaningless scores.
+            lengths = tokenizer(batch, add_special_tokens=True, truncation=False)["input_ids"]
+            longest = max(len(ids) for ids in lengths)
+            if longest > max_length:
+                raise ValueError(
+                    f"Prompt of {longest} tokens exceeds max_length={max_length}; "
+                    "raise model.max_length (truncation would drop the text to classify)."
+                )
             encoded = tokenizer(
                 batch,
                 return_tensors="pt",

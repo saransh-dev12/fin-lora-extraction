@@ -3,7 +3,7 @@ seed: 42
 
 model:
   name: Qwen/Qwen2.5-0.5B-Instruct
-  max_length: 256
+  max_length: 96
   dtype: float32
   device: mps
 
@@ -25,8 +25,8 @@ lora:
 training:
   epochs: 3
   lr: 0.0002
-  batch_size: 4
-  grad_accum: 4
+  batch_size: 2
+  grad_accum: 8
   weight_decay: 0.01
   warmup_ratio: 0.06
   logging_steps: 10
