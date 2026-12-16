@@ -1,6 +1,6 @@
 SHELL := /bin/bash
-VENV := .venv
-PY := $(VENV)/bin/python
+VENV ?= .venv
+PY ?= $(VENV)/bin/python
 CONFIG ?= configs/smoke_cpu.yaml
 ADAPTER ?= artifacts/smoke_cpu/adapter
 REPORT_DIR ?= artifacts/smoke_cpu/reports
