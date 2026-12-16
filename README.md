@@ -4,11 +4,12 @@ LoRA fine-tuning of a small open LLM for **financial sentiment classification** 
 negative / neutral / positive) on Financial PhraseBank, compared against a prompting-only
 baseline behind a shared model interface.
 
-> **Honest status:** the full-size experiment (`configs/real_gpu.yaml`, Qwen2.5-0.5B-Instruct on
-> Financial PhraseBank) has **not been executed yet** because no CUDA GPU was available on the
-> build machine. Only the CPU **smoke test** (tiny 14M model + synthetic fixture) has measured
-> numbers; see [docs/RESULTS.md](docs/RESULTS.md). Smoke numbers are pipeline-validation evidence
-> only and are not evidence of model quality.
+> **Status:** the full experiment (`configs/real_mps.yaml`, Qwen2.5-0.5B-Instruct + LoRA on
+> Financial PhraseBank) has been run on an Apple M5 GPU (MPS). On the 339-sentence test set the
+> LoRA model scores 0.979 accuracy / 0.975 macro-F1 versus 0.375 / 0.391 for a 3-shot prompting
+> baseline (a weak baseline: below the 0.614 majority class). Details, commands and a recorded
+> correction are in [docs/RESULTS.md](docs/RESULTS.md). The CPU smoke test (tiny model, synthetic
+> fixture) is pipeline-validation evidence only.
 
 ## Problem statement
 
@@ -129,7 +130,7 @@ All measured numbers live in [docs/RESULTS.md](docs/RESULTS.md). Current state:
 - **CPU smoke test only** (tiny `pythia-14m` + 60-sentence synthetic fixture, 9-example test set):
   both models score accuracy 0.333 / macro-F1 0.167 by predicting everything `negative` — this
   only proves the pipeline runs; it says nothing about real performance.
-- **Real GPU run:** not yet performed. No accuracy/F1 claims are made for it.
+- **Real run (Apple M5 / MPS):** done, see [docs/RESULTS.md](docs/RESULTS.md). A CUDA GPU run via `configs/real_gpu.yaml` has not been performed.
 
 ## Testing and CI
 
