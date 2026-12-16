@@ -1,0 +1,13 @@
+.venv/
+.git/
+artifacts/
+mlruns/
+mlartifacts/
+mlflow.db
+data/processed/
+.cache/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.pyc
+.DS_Store
