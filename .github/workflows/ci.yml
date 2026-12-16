@@ -30,7 +30,7 @@ jobs:
       - name: Tests
         run: pytest
       - name: CPU smoke pipeline (train -> eval -> compare)
-        run: make smoke
+        run: make smoke PY=python
       - name: Upload smoke report
         uses: actions/upload-artifact@v4
         with:
